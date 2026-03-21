@@ -54,6 +54,8 @@ A `Makefile` provides a simple interface for all common tasks.
 - `make validate`: Validate your local schema changes.
 - `make test`: Run the Python test suite.
 - `make check`: Run all code quality checks (linting, formatting, type-checking).
-- `make release-dependency VERSION=v1.2.3`: Create a new signed release of a dependency schema.
+- `make release VERSION=1.2.3`: Build, checksum, and sign all non-dev schemas (requires Vault).
+- `make manifest-verify`: Verify repository integrity using `MANIFEST.sha256`.
+- `make manifest-update`: Regenerate `MANIFEST.sha256`.
 
-For a complete list and description of all available commands, please see the **[Makefile Cheatsheet](docs/en/makefile-cheatsheet.md)**.
+For a complete list and description of all available commands, please see the **[Makefile Cheatsheet](docs/en/makefile-cheatsheet.yaml)**.
