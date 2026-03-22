@@ -1,7 +1,7 @@
 # Makefile for Core Infrastructure Tasks
 
 # ---- Phony ----
-.PHONY: infra.up infra.down infra.shell infra.build infra.fmt infra.lint infra.typecheck infra.check infra.repo.init infra.deps infra.coverage infra.clean infra.help
+.PHONY: infra.up infra.down infra.shell infra.build infra.fmt infra.lint infra.typecheck infra.check infra.repo.init infra.deps infra.coverage infra.clean infra.help infra.gen.postgres-schema
 
 # =============================================================================
 # Container Lifecycle Management
@@ -9,7 +9,8 @@
 
 infra.up:
 	@echo "--- Starting development environment in the background ---"
-	@docker compose up -d
+	@export POSTGRES_VERSION=$(shell python3 -c "import yaml; print(yaml.safe_load(open('dependency.yaml'))['dependencies']['postgres'])") && \
+	docker compose up -d
 
 infra.down:
 	@echo "--- Stopping development environment ---"
@@ -78,6 +79,18 @@ infra.test:
 	@echo "--- Running pytest for the compiler infrastructure ---"
 	@docker compose exec builder python -m pytest $(PYTEST_ARGS)
 
+infra.gen.postgres-schema:
+	@echo "--- Generating PostgreSQL settings schema from live database ---"
+	@export POSTGRES_VERSION=$(shell python3 -c "import yaml; print(yaml.safe_load(open('dependency.yaml'))['dependencies']['postgres'])") && \
+	docker compose up -d postgres
+	@echo "--- Waiting for PostgreSQL to be ready ---"
+	@docker compose exec postgres sh -c 'until pg_isready -U user -d testdb; do sleep 1; done'
+	@docker compose exec builder python tools/postgres_settings.py \
+		-d testdb -u user -p password -H postgres -P 5432 \
+		--yaml-file source/parameters.yaml \
+		--output-schema-file source/postgresql.conf.yaml
+	@echo "--- Schema written to source/postgresql.conf.yaml ---"
+
 infra.clean:
 	@echo "--- Cleaning up all generated files and caches ---"
 	@docker compose down -v --remove-orphans
@@ -108,6 +121,7 @@ infra.help:
 	@echo "  infra.repo.init     Set up the Git hooks for this repository (pre-commit, commit-msg)."
 	@echo ""
 	@echo "Infrastructure & Maintenance:"
-	@echo "  infra.deps          (Re)generate requirements.txt and install dependencies into the cache."
-	@echo "  infra.coverage      Generate HTML coverage report."
-	@echo "  infra.clean         Remove all generated files, caches, and stopped containers."
+	@echo "  infra.deps                (Re)generate requirements.txt and install dependencies into the cache."
+	@echo "  infra.coverage            Generate HTML coverage report."
+	@echo "  infra.gen.postgres-schema Regenerate source/postgresql.conf.yaml from a live PostgreSQL instance."
+	@echo "  infra.clean               Remove all generated files, caches, and stopped containers."

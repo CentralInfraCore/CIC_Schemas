@@ -1,15 +1,32 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:base"
+    "config:recommended"
   ],
   "pip-compile": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^dependency\\.yaml$/"],
+      "matchStrings": [
+        "postgres:\\s*(?<currentValue>[\\d.]+-alpine[\\d.]*)"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "postgres",
+      "versioningTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "matchManagers": ["pip-compile"],
       "groupName": "python dependencies"
+    },
+    {
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["dependency.yaml"],
+      "groupName": "postgres"
     }
   ]
 }

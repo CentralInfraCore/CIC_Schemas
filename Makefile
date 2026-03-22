@@ -4,7 +4,7 @@
 include mk/infra.mk
 
 # ---- Phony ----
-.PHONY: all help validate release test up down shell build fmt lint check typecheck repo.init manifest-verify manifest-update
+.PHONY: all help validate release test up down shell build fmt lint check typecheck repo.init manifest-verify manifest-update gen.postgres-schema
 
 # Default to showing help
 all: help
@@ -121,6 +121,12 @@ check: infra.check
 repo.init: infra.repo.init
 
 # =============================================================================
+# Schema Generation
+# =============================================================================
+
+gen.postgres-schema: infra.gen.postgres-schema
+
+# =============================================================================
 # Help
 # =============================================================================
 
@@ -162,7 +168,10 @@ help:
 	@echo "  check         Run all code quality checks (fmt, lint, typecheck)."
 	@echo ""
 	@echo "Repository Setup:"
-	@echo "  repo.init     Set up the Git hooks for this repository."
+	@echo "  repo.init             Set up the Git hooks for this repository."
+	@echo ""
+	@echo "Schema Generation:"
+	@echo "  gen.postgres-schema   Regenerate source/postgresql.conf.yaml from a live PostgreSQL instance."
 	@echo ""
 	@echo "Maintenance:"
 	@echo "  infra.deps    (Re)generate and install dependencies."
