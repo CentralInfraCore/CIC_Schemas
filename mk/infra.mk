@@ -67,6 +67,8 @@ infra.repo.init:
 
 infra.deps:
 	@echo "--- Initializing Python dependencies into ./p_venv cache ---"
+	@# p_venv/ is ignored by git: if compose creates the bind-mount source itself it belongs to root, so create it first.
+	@mkdir -p p_venv
 	@docker compose run --rm setup
 
 infra.coverage:

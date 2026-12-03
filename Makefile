@@ -1,5 +1,10 @@
 # Makefile for Schema Development Environment
 
+# The containers run as the invoking user. `UID` is a read-only shell variable that make does not pass to compose, and a
+# same-named export is silently ignored, so the ids travel under their own names (as in the base template).
+export HOST_UID := $(shell id -u)
+export HOST_GID := $(shell id -g)
+
 # ---- Includes ----
 include mk/infra.mk
 
