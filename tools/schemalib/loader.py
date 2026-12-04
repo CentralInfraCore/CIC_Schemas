@@ -1,3 +1,4 @@
+import contextlib
 import datetime
 import json
 import os
@@ -124,7 +125,6 @@ def write_yaml(path: Path, data: dict) -> None:
         raise ReleaseError(f"Failed to write YAML file to {path}: {e}") from e
     finally:
         if tmp_name and Path(tmp_name).exists():
-            try:
+            # the failure that is already being raised matters more than a temporary file left behind
+            with contextlib.suppress(OSError):
                 Path(tmp_name).unlink()
-            except Exception:
-                pass

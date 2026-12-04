@@ -4,7 +4,6 @@ import hashlib
 import json
 from unittest.mock import MagicMock, patch
 
-import pytest
 
 from tools.schemalib.artifact import (
     build_signing_payload,
