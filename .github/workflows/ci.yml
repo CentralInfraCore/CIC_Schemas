@@ -14,6 +14,8 @@ on:
 jobs:
   lint_and_test:
     runs-on: ubuntu-latest
+    env:
+      XDG_RUNTIME_DIR: /tmp/ci-runtime
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -25,6 +27,15 @@ jobs:
         run: |
           make infra.deps
           git diff --exit-code requirements.txt
+
+      # `check` and `test` run inside the builder container, so it has to be up. Compose mounts the Vault token and CA of the
+      # invoking user; CI has neither and needs neither, so it gets empty files of its own.
+      - name: Start the builder
+        run: |
+          mkdir -p "$XDG_RUNTIME_DIR/vault"
+          : > "$XDG_RUNTIME_DIR/vault/sign-token"
+          : > "$XDG_RUNTIME_DIR/vault/server.crt"
+          make up
 
       - name: Run code quality checks
         run: make check
