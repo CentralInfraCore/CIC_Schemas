@@ -4,7 +4,7 @@ from pathlib import Path
 from jsonschema import ValidationError as JsonSchemaValidationError
 from jsonschema import validate
 
-from ..releaselib.exceptions import ConfigurationError, ReleaseError
+from ..releaselib.exceptions import ReleaseError
 from .artifact import compute_spec_checksum
 from .loader import load_and_resolve_schema
 

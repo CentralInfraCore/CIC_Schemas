@@ -134,16 +134,16 @@ def _parse_imports(source: str) -> dict[str, str]:
             if not line:
                 continue
             # alias "path"
-            m = re.match(r'(\w+|_|\.)\s+"([^"]+)"', line)
-            if m:
-                alias = m.group(1) if m.group(1) not in ('_', '.') else m.group(2).split('/')[-1]
-                imports[alias] = m.group(2)
+            entry = re.match(r'(\w+|_|\.)\s+"([^"]+)"', line)
+            if entry:
+                alias = entry.group(1) if entry.group(1) not in ('_', '.') else entry.group(2).split('/')[-1]
+                imports[alias] = entry.group(2)
                 continue
             # "path"
-            m = re.match(r'"([^"]+)"', line)
-            if m:
-                alias = m.group(1).split('/')[-1]
-                imports[alias] = m.group(1)
+            entry = re.match(r'"([^"]+)"', line)
+            if entry:
+                alias = entry.group(1).split('/')[-1]
+                imports[alias] = entry.group(1)
 
     return imports
 

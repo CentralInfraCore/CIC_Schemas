@@ -32,7 +32,7 @@ def get_sha256_b64(data_bytes: bytes) -> str:
     return base64.b64encode(hashlib.sha256(data_bytes).digest()).decode("utf-8")
 
 
-def parse_certificate_info(pem_cert_data: str) -> tuple[str, str]:
+def parse_certificate_info(pem_cert_data: str) -> tuple[Optional[str], Optional[str]]:
     """
     Parses a PEM-encoded certificate using pyOpenSSL.
     Extracts Common Name and email (from SubjectAltName or emailAddress field).
