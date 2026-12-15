@@ -26,10 +26,10 @@ class ManifestError(ValueError):
 
 
 def index_files(root: Path) -> dict[str, tuple[str, str]]:
-    raw = subprocess.run(
+    raw = subprocess.run(  # nosec B603 -- constant Git argv, shell disabled; parsed paths are data only.
         ["git", "ls-files", "--stage", "-z"], cwd=root,
         check=True, capture_output=True,
-    ).stdout  # nosec B603,B607 -- constant executable/argv; no shell; paths are parsed from Git output.
+    ).stdout  # nosec B607 -- executable lookup is constrained by the runner's trusted PATH.
     result: dict[str, tuple[str, str]] = {}
     for record in raw.split(b"\0"):
         if not record:
@@ -55,10 +55,10 @@ def index_files(root: Path) -> dict[str, tuple[str, str]]:
 
 
 def tree_files(root: Path) -> dict[str, tuple[str, str]]:
-    raw = subprocess.run(
+    raw = subprocess.run(  # nosec B603 -- constant Git argv, shell disabled; parsed paths are data only.
         ["git", "ls-tree", "-r", "-z", "HEAD"], cwd=root,
         check=True, capture_output=True,
-    ).stdout  # nosec B603,B607 -- constant executable/argv; no shell; paths are parsed from Git output.
+    ).stdout  # nosec B607 -- executable lookup is constrained by the runner's trusted PATH.
     result: dict[str, tuple[str, str]] = {}
     for record in raw.split(b"\0"):
         if not record:
@@ -84,10 +84,10 @@ def digest_bytes(data: bytes) -> str:
 
 
 def committed_digest(root: Path, oid: str) -> str:
-    data = subprocess.run(
+    data = subprocess.run(  # nosec B603 -- constant Git subcommand and tree-derived object ID; no shell.
         ["git", "cat-file", "blob", oid], cwd=root,
         check=True, capture_output=True,
-    ).stdout  # nosec B603,B607 -- fixed subcommand; oid came from validated Git tree output.
+    ).stdout  # nosec B607 -- executable lookup is constrained by the runner's trusted PATH.
     return digest_bytes(data)
 
 
