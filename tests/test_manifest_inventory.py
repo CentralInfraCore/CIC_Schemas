@@ -43,6 +43,16 @@ def test_manifest_rejects_missing_or_unexpected_record(tmp_path):
         verify_manifest.verify(tmp_path)
 
 
+def test_manifest_rejects_unexpected_path(tmp_path):
+    committed_repo(tmp_path)
+    manifest = (tmp_path / verify_manifest.MANIFEST).read_text()
+    (tmp_path / verify_manifest.MANIFEST).write_text(
+        manifest + f"{'0' * 64}  untracked-from-manifest.txt\n"
+    )
+    with pytest.raises(verify_manifest.ManifestError, match="inventory mismatch.*unexpected"):
+        verify_manifest.verify(tmp_path)
+
+
 def test_recomputed_consistently_incomplete_manifest_still_fails_against_head(tmp_path):
     committed_repo(tmp_path)
     git(tmp_path, "rm", "--cached", "b.txt")
