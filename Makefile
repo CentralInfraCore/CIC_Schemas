@@ -95,13 +95,11 @@ test: infra.test
 
 manifest-verify: ##manifest-verify
 	@echo "--- Verifying repository manifest ---"
-	@docker compose exec builder sh -c 'test -f MANIFEST.sha256 && sha256sum -c MANIFEST.sha256'
+	@python3 tools/verify_manifest.py
 
 manifest-update: ##manifest-update
 	@echo "--- Updating repository manifest ---"
-	@docker compose exec builder sh -c 'git ls-files -z \
-		| xargs -0 sha256sum' | grep -v "MANIFEST.sha256" | LC_ALL=C sort > MANIFEST.sha256
-	@echo "MANIFEST.sha256 updated"
+	@python3 tools/verify_manifest.py --write
 
 # =============================================================================
 # Code Quality & Formatting (Aliases)
