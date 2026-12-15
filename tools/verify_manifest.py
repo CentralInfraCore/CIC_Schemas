@@ -13,7 +13,7 @@ import hashlib
 import os
 import re
 import stat
-import subprocess
+import subprocess  # nosec B404 -- fixed Git argv only; no shell or manifest-controlled command text.
 import sys
 from pathlib import Path
 
@@ -29,7 +29,7 @@ def index_files(root: Path) -> dict[str, tuple[str, str]]:
     raw = subprocess.run(
         ["git", "ls-files", "--stage", "-z"], cwd=root,
         check=True, capture_output=True,
-    ).stdout
+    ).stdout  # nosec B603,B607 -- constant executable/argv; no shell; paths are parsed from Git output.
     result: dict[str, tuple[str, str]] = {}
     for record in raw.split(b"\0"):
         if not record:
@@ -58,7 +58,7 @@ def tree_files(root: Path) -> dict[str, tuple[str, str]]:
     raw = subprocess.run(
         ["git", "ls-tree", "-r", "-z", "HEAD"], cwd=root,
         check=True, capture_output=True,
-    ).stdout
+    ).stdout  # nosec B603,B607 -- constant executable/argv; no shell; paths are parsed from Git output.
     result: dict[str, tuple[str, str]] = {}
     for record in raw.split(b"\0"):
         if not record:
@@ -87,7 +87,7 @@ def committed_digest(root: Path, oid: str) -> str:
     data = subprocess.run(
         ["git", "cat-file", "blob", oid], cwd=root,
         check=True, capture_output=True,
-    ).stdout
+    ).stdout  # nosec B603,B607 -- fixed subcommand; oid came from validated Git tree output.
     return digest_bytes(data)
 
 
