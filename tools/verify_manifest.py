@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import os
 import re
+import shutil
 import stat
 import subprocess  # nosec B404 -- fixed Git argv only; no shell or manifest-controlled command text.
 import sys
@@ -25,11 +26,17 @@ class ManifestError(ValueError):
     pass
 
 
+def run_git(root: Path, *args: str) -> bytes:
+    executable = shutil.which("git")
+    if not executable:
+        raise ManifestError("git executable is unavailable")
+    return subprocess.run(  # nosec B603 -- absolute executable and fixed caller argv; shell disabled.
+        [executable, *args], cwd=root, check=True, capture_output=True,
+    ).stdout
+
+
 def index_files(root: Path) -> dict[str, tuple[str, str]]:
-    raw = subprocess.run(  # nosec B603 -- constant Git argv, shell disabled; parsed paths are data only.
-        ["git", "ls-files", "--stage", "-z"], cwd=root,
-        check=True, capture_output=True,
-    ).stdout  # nosec B607 -- executable lookup is constrained by the runner's trusted PATH.
+    raw = run_git(root, "ls-files", "--stage", "-z")
     result: dict[str, tuple[str, str]] = {}
     for record in raw.split(b"\0"):
         if not record:
@@ -55,10 +62,7 @@ def index_files(root: Path) -> dict[str, tuple[str, str]]:
 
 
 def tree_files(root: Path) -> dict[str, tuple[str, str]]:
-    raw = subprocess.run(  # nosec B603 -- constant Git argv, shell disabled; parsed paths are data only.
-        ["git", "ls-tree", "-r", "-z", "HEAD"], cwd=root,
-        check=True, capture_output=True,
-    ).stdout  # nosec B607 -- executable lookup is constrained by the runner's trusted PATH.
+    raw = run_git(root, "ls-tree", "-r", "-z", "HEAD")
     result: dict[str, tuple[str, str]] = {}
     for record in raw.split(b"\0"):
         if not record:
@@ -84,10 +88,7 @@ def digest_bytes(data: bytes) -> str:
 
 
 def committed_digest(root: Path, oid: str) -> str:
-    data = subprocess.run(  # nosec B603 -- constant Git subcommand and tree-derived object ID; no shell.
-        ["git", "cat-file", "blob", oid], cwd=root,
-        check=True, capture_output=True,
-    ).stdout  # nosec B607 -- executable lookup is constrained by the runner's trusted PATH.
+    data = run_git(root, "cat-file", "blob", oid)
     return digest_bytes(data)
 
 
